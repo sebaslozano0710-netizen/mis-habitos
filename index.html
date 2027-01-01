@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Seguridad: solo se permite código y estilos propios, y ninguna conexión hacia afuera -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <!-- Pide a los buscadores que no muestren esta página -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" id="color-barra" content="#0b2a6b">
+  <title>Mis hábitos</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hábitos">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="icon" href="icono-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-pagina="habitos">
+  <main>
+    <section id="pagina-habitos" aria-labelledby="titulo-habitos">
+      <h1 id="titulo-habitos">Hábitos</h1>
+      <p class="subtitulo" id="fecha"></p>
+      <div id="avance">
+        <progress id="barra" value="0" max="1" aria-label="Hábitos cumplidos hoy"></progress>
+        <span id="conteo"></span>
+      </div>
+      <ul id="lista-habitos" class="tarjetas"></ul>
+      <p class="vacio" id="vacio-habitos"></p>
+      <details id="otros-dias">
+        <summary>Hoy no tocan</summary>
+        <ul id="lista-otros" class="filas"></ul>
+      </details>
+      <details id="copia">
+        <summary>Copia de seguridad</summary>
+        <p id="copia-info"></p>
+        <div class="con-boton">
+          <button type="button" id="copia-guardar">Guardar copia</button>
+          <button type="button" id="copia-restaurar">Restaurar copia</button>
+        </div>
+        <input id="copia-archivo" type="file" accept=".json,application/json" aria-label="Archivo de la copia" hidden>
+      </details>
+    </section>
+
+    <section id="pagina-tareas" aria-labelledby="titulo-tareas" hidden>
+      <h1 id="titulo-tareas">Tareas</h1>
+      <p class="subtitulo" id="pendientes"></p>
+      <ul id="lista-tareas" class="filas"></ul>
+      <p class="vacio" id="vacio-tareas">Nada pendiente. Toca + para anotar lo que te vaya saliendo.</p>
+    </section>
+
+    <section id="pagina-calendario" aria-labelledby="titulo-calendario" hidden>
+      <div class="cabeza">
+        <h1 id="titulo-calendario">Calendario</h1>
+        <div class="vistas" role="group" aria-label="Vista">
+          <button type="button" id="vista-semana">Semana</button>
+          <button type="button" id="vista-mes">Mes</button>
+        </div>
+      </div>
+      <div id="filtros" role="group" aria-label="Qué ver"></div>
+      <div class="periodo">
+        <button type="button" id="cal-antes" aria-label="Anterior">‹</button>
+        <h2 id="periodo" aria-live="polite"></h2>
+        <button type="button" id="cal-hoy">Ir a hoy</button>
+        <button type="button" id="cal-despues" aria-label="Siguiente">›</button>
+      </div>
+      <div id="dias-semana" class="cuadricula" aria-hidden="true"></div>
+      <div id="cuadricula" class="cuadricula"></div>
+      <p class="leyenda" id="leyenda-habito"><span class="muestra hecho"></span> Cumpliste <span class="muestra falto"></span> Te faltó</p>
+      <p class="leyenda" id="leyenda-todo"><span class="punto c-azul"></span> Hábito cumplido <span class="punto tarea c-azul"></span> Tarea</p>
+      <p id="resumen"></p>
+      <h2 id="detalle-titulo"></h2>
+      <ul id="detalle-lista" class="filas"></ul>
+      <p class="vacio" id="detalle-vacio"></p>
+    </section>
+  </main>
+
+  <div id="aviso" role="status" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" id="deshacer">Deshacer</button>
+  </div>
+
+  <button type="button" id="anadir">+</button>
+
+  <nav aria-label="Páginas">
+    <button type="button" id="ir-habitos" data-ir="habitos">Hábitos</button>
+    <button type="button" id="ir-tareas" data-ir="tareas">Tareas</button>
+    <button type="button" id="ir-calendario" data-ir="calendario">Calendario</button>
+  </nav>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+    <form id="formulario" method="dialog">
+      <h2 id="dialogo-titulo"></h2>
+      <p id="info-racha"></p>
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" maxlength="80" required autocomplete="off" enterkeyhint="done">
+      <div id="campo-limite">
+        <label for="limite">Fecha límite (opcional)</label>
+        <div class="con-boton">
+          <input id="limite" type="date" min="2000-01-01" max="2999-12-31">
+          <button type="button" id="quitar-limite">Quitar</button>
+        </div>
+      </div>
+      <fieldset id="campo-emoji">
+        <legend>Emoji</legend>
+        <div id="emojis" class="opciones"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Color</legend>
+        <div id="colores" class="opciones"></div>
+      </fieldset>
+      <fieldset id="campo-dias">
+        <legend>¿Qué días?</legend>
+        <div id="dias" class="opciones"></div>
+      </fieldset>
+      <p id="error" role="alert"></p>
+      <button type="submit" class="principal">Guardar</button>
+      <button type="button" id="cancelar">Cancelar</button>
+      <button type="button" id="borrar">Borrar</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,331 @@
+/* Todos los fondos son oscuros o de color fuerte: el texto blanco siempre se lee. */
+:root { color-scheme: dark; }
+
+/* Cada página tiene su fondo, y su botón lleva el color de la otra */
+body[data-pagina="habitos"] { --fondo: #0b2a6b; --panel: #0a1d48; --acento: #c41e3a; }
+body[data-pagina="tareas"]  { --fondo: #7a1230; --panel: #4a0c1f; --acento: #1b4bb0; }
+body[data-pagina="calendario"] { --fondo: #0d0d12; --panel: #1b1b23; --acento: #c41e3a; }
+
+@media (prefers-color-scheme: dark) {
+  body[data-pagina="habitos"] { --fondo: #060a15; --panel: #0f1730; }
+  body[data-pagina="tareas"]  { --fondo: #12050a; --panel: #2a0a15; }
+  body[data-pagina="calendario"] { --fondo: #000; --panel: #141419; }
+}
+
+/* Colores de hábitos y tareas. --borde es la versión clara, para verse sobre el fondo */
+.c-rojo     { --color: #cc2138; --borde: #ff7083; }
+.c-azul     { --color: #1f63d6; --borde: #7fadff; }
+.c-verde    { --color: #1a7a48; --borde: #5fd397; }
+.c-dorado   { --color: #8a6200; --borde: #f0bd2e; }
+.c-morado   { --color: #7a3fc8; --borde: #bd93ff; }
+.c-naranja  { --color: #b34c08; --borde: #ff9a57; }
+.c-turquesa { --color: #0a7580; --borde: #52cfdb; }
+.c-rosado   { --color: #bd2e7c; --borde: #ff85c2; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--fondo);
+  color: #fff;
+  font: 17px/1.35 ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Franja detrás de la hora y la batería, para que el contenido no se cruce al bajar */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: env(safe-area-inset-top);
+  background: var(--fondo);
+}
+
+/* env(...) evita que el contenido quede debajo del notch o de la barra inferior */
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom));
+}
+
+h1 { margin: 0; font-size: 38px; line-height: 1.1; }
+h2 { margin: 0; font-size: 22px; }
+.subtitulo { margin: 4px 0 0; }
+
+#avance { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+#conteo { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.2);
+}
+progress::-webkit-progress-bar { background: transparent; }
+progress::-webkit-progress-value { background: #f0bd2e; border-radius: 6px; }
+progress::-moz-progress-bar { background: #f0bd2e; }
+
+button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+ul { margin: 22px 0 0; padding: 0; list-style: none; }
+li { position: relative; }
+.nombre { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.editar { width: 44px; height: 44px; font-size: 20px; }
+
+/* Hábitos: tarjetas que se llenan de color al cumplirlos */
+.tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tarjetas .marcar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 136px;
+  padding: 14px;
+  border: 2px solid var(--borde);
+  border-radius: 20px;
+  background: rgb(0 0 0 / 0.3);
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.tarjetas .marcar[aria-checked="true"] { background: var(--color); }
+.tarjetas .editar { position: absolute; top: 4px; right: 4px; }
+.emoji { font-size: 38px; line-height: 1.1; }
+.pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; width: 100%; }
+
+.casilla {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+[aria-checked="true"] .casilla::after {
+  content: "";
+  width: 7px;
+  height: 13px;
+  margin-top: -3px;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* Tareas, y hábitos que hoy no tocan: filas */
+.filas li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: var(--color);
+}
+.filas .marcar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 4px 10px 14px;
+  text-align: left;
+}
+.filas .casilla { border-radius: 8px; }
+.filas .editar { flex: none; margin-right: 4px; }
+.filas li > .nombre { flex: 1; padding: 10px 4px 10px 14px; }
+.detalle { display: block; font-size: 14px; font-weight: 400; }
+.urgente { width: fit-content; margin-top: 3px; padding: 1px 8px; border-radius: 8px; background: #000; font-weight: 700; }
+.racha { display: block; margin-top: 2px; font-size: 18px; font-weight: 700; }
+.racha.apagada { filter: grayscale(1); opacity: 0.75; }
+
+.vacio { margin: 24px 0 0; }
+details { margin-top: 22px; }
+details ul { margin-top: 6px; }
+summary { padding: 10px 0; cursor: pointer; }
+
+#copia p { margin: 0 0 10px; }
+#copia button { flex: 1; border: 1px solid rgb(255 255 255 / 0.5); font-weight: 600; }
+
+/* Calendario */
+.cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.vistas { display: flex; padding: 3px; border-radius: 14px; background: var(--panel); }
+.vistas button { min-height: 40px; padding: 0 12px; font-size: 15px; }
+.vistas button[aria-pressed="true"] { background: rgb(255 255 255 / 0.22); font-weight: 700; }
+
+#filtros {
+  display: flex;
+  gap: 8px;
+  margin: 16px -16px 0;
+  padding: 4px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#filtros::-webkit-scrollbar { display: none; }
+.ficha {
+  flex: none;
+  max-width: 200px;
+  overflow: hidden;
+  padding: 0 14px;
+  border: 2px solid var(--borde, rgb(255 255 255 / 0.5));
+  border-radius: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ficha[aria-pressed="true"] { background: var(--color, #4a4a58); font-weight: 700; }
+
+.periodo { display: flex; align-items: center; margin-top: 10px; }
+.periodo h2 { flex: 1; }
+#cal-antes, #cal-despues { width: 44px; font-size: 30px; line-height: 1; }
+#cal-antes { margin-left: -14px; }
+#cal-despues { margin-right: -14px; }
+#cal-hoy { padding: 0 10px; text-decoration: underline; }
+
+.cuadricula { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+#dias-semana { margin: 4px 0 6px; text-align: center; font-size: 14px; }
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 50px;
+  padding: 5px 2px;
+  border: 2px solid transparent;
+  background: var(--panel);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.semana .dia { min-height: 104px; }
+.dia.hecho, .muestra.hecho { background: var(--color); }
+.dia.falto, .muestra.falto { border: 2px dashed rgb(255 255 255 / 0.55); }
+.dia[aria-pressed="true"] { border: 2px solid #fff; }
+.numero.hoy { box-shadow: 0 3px #f0bd2e; font-weight: 800; }
+.puntos { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 38px; }
+.punto { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--borde); }
+.punto.tarea { width: 10px; border-radius: 2px; }
+.punto.lista { opacity: 0.45; }
+.semana .punto.tarea { width: 30px; height: 8px; }
+.mini { font-size: 16px; line-height: 1.1; }
+
+.leyenda { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; font-size: 14px; }
+.leyenda :nth-child(2) { margin-left: 12px; }
+.muestra { width: 18px; height: 18px; border-radius: 5px; }
+#resumen { margin: 8px 0 24px; font-weight: 600; }
+#detalle-titulo::first-letter { text-transform: uppercase; }
+#detalle-lista { margin-top: 10px; }
+#detalle-vacio { margin-top: 8px; }
+.filas li.sin-hacer { background: var(--panel); box-shadow: inset 0 0 0 2px var(--borde); }
+.tachada .nombre { text-decoration: line-through; }
+.tachada .detalle { display: inline-block; width: 100%; }
+
+#anadir {
+  position: fixed;
+  right: max(16px, calc(50% - 264px));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--acento);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+  font-size: 34px;
+  line-height: 1;
+}
+
+nav {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  background: var(--panel);
+}
+nav button { flex: 1; max-width: 200px; min-height: 48px; font-weight: 600; }
+nav button[aria-current="page"] { background: rgb(255 255 255 / 0.18); box-shadow: inset 0 -3px #f0bd2e; }
+
+#aviso {
+  position: fixed;
+  left: max(16px, calc(50% - 264px));
+  right: max(88px, calc(50% - 192px));
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 14px;
+  background: #000;
+}
+#aviso-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#deshacer { flex: none; padding: 0 8px; font-weight: 700; text-decoration: underline; }
+
+dialog {
+  width: min(420px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 20px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 22px;
+  background: var(--panel);
+  color: #fff;
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+form { display: flex; flex-direction: column; }
+form label, legend { margin: 0 0 6px; padding: 0; font-size: 15px; }
+form label { margin-top: 14px; }
+/* 16px o más: con menos, el iPhone hace zoom al escribir */
+input {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.3);
+  color: #fff;
+  font: inherit;
+}
+input[type="date"] { appearance: none; -webkit-appearance: none; min-width: 0; text-align: left; }
+.con-boton { display: flex; gap: 6px; }
+#quitar-limite { flex: none; padding: 0 8px; text-decoration: underline; }
+#campo-limite label { display: block; }
+#info-racha { margin: 8px 0 0; font-weight: 600; }
+fieldset { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.opciones { display: grid; gap: 4px; }
+#dias { grid-template-columns: repeat(7, 1fr); }
+#emojis { grid-template-columns: repeat(6, 1fr); }
+#colores { grid-template-columns: repeat(8, 1fr); }
+#dias button { border: 1px solid rgb(255 255 255 / 0.35); }
+#dias button[aria-pressed="true"] { border-color: #fff; background: var(--acento); font-weight: 700; }
+#emojis button { border: 2px solid transparent; font-size: 24px; }
+#emojis button[aria-pressed="true"] { border-color: #fff; background: rgb(255 255 255 / 0.18); }
+#colores button { border: 2px solid transparent; background: var(--color); }
+#colores button[aria-pressed="true"] { border-color: #fff; }
+#colores button[aria-pressed="true"]::after { content: "✓"; font-weight: 700; }
+#error { min-height: 24px; margin: 8px 0; font-size: 15px; font-weight: 600; }
+.principal { background: var(--acento); font-weight: 700; }
+#cancelar { margin-top: 6px; }
+#borrar { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
